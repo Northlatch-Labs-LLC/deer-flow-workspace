@@ -31,6 +31,14 @@ from deerflow.persistence.projects.model import ProjectDocumentRow, ProjectRow
 from deerflow.persistence.run.model import RunChangeClockRow, RunRow
 from deerflow.persistence.scheduled_task_runs.model import ScheduledTaskRunRow
 from deerflow.persistence.scheduled_tasks.model import ScheduledTaskRow
+from deerflow.persistence.studiodesk.model import (
+    AuditLogRow,
+    OrgMemberRow,
+    OrgRow,
+    SignalRow,
+    SweepRow,
+    WatchlistRow,
+)
 from deerflow.persistence.subagent_batches.model import SubagentBatchItemRow, SubagentBatchRow
 from deerflow.persistence.thread_meta.model import ThreadMetaRow
 from deerflow.persistence.user.model import UserPreferenceRow, UserRow
@@ -38,6 +46,7 @@ from deerflow.persistence.webhook_delivery.model import WebhookDeliveryRow
 
 __all__ = [
     "AgentRow",
+    "AuditLogRow",
     "ChannelConnectionRow",
     "ChannelConversationRow",
     "ChannelCredentialRow",
@@ -46,6 +55,8 @@ __all__ = [
     "McpTaskRow",
     "ManagedSubagentRow",
     "NotificationDeliveryRow",
+    "OrgMemberRow",
+    "OrgRow",
     "PersonalAccessTokenRow",
     "ProjectDocumentRow",
     "ProjectRow",
@@ -54,10 +65,13 @@ __all__ = [
     "RunRow",
     "ScheduledTaskRow",
     "ScheduledTaskRunRow",
+    "SignalRow",
+    "SweepRow",
     "SubagentBatchRow",
     "SubagentBatchItemRow",
     "ThreadMetaRow",
     "UserPreferenceRow",
     "UserRow",
+    "WatchlistRow",
     "WebhookDeliveryRow",
 ]

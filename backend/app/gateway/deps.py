@@ -556,8 +556,21 @@ async def langgraph_runtime(app: FastAPI, startup_config: AppConfig) -> AsyncGen
                 ScheduledTaskRunRepository,
             )
             from deerflow.persistence.scheduled_tasks import ScheduledTaskRepository
+            from deerflow.persistence.studiodesk import (
+                AuditLogRepository,
+                OrgRepository,
+                SignalRepository,
+                SweepRepository,
+                WatchlistRepository,
+            )
             from deerflow.persistence.subagent_batches import SubagentBatchRepository
 
+            app.state.studiodesk_org_repo = OrgRepository(sf)
+            app.state.studiodesk_watchlist_repo = WatchlistRepository(sf, app.state.studiodesk_org_repo)
+            app.state.studiodesk_signal_repo = SignalRepository(sf, app.state.studiodesk_org_repo)
+            app.state.studiodesk_audit_repo = AuditLogRepository(sf)
+            app.state.studiodesk_sweep_repo = SweepRepository(sf)
+            app.state.studiodesk_engine = None  # built in lifespan when enabled
             app.state.project_repo = ProjectRepository(sf)
             app.state.project_document_repo = ProjectDocumentRepository(sf)
             app.state.scheduled_task_repo = ScheduledTaskRepository(
@@ -577,6 +590,12 @@ async def langgraph_runtime(app: FastAPI, startup_config: AppConfig) -> AsyncGen
             app.state.subagent_batch_repo = None
             app.state.scheduled_task_repo = None
             app.state.scheduled_task_run_repo = None
+            app.state.studiodesk_org_repo = None
+            app.state.studiodesk_watchlist_repo = None
+            app.state.studiodesk_signal_repo = None
+            app.state.studiodesk_audit_repo = None
+            app.state.studiodesk_sweep_repo = None
+            app.state.studiodesk_engine = None
 
         # RunManager with store backing for persistence
         run_ownership_config = getattr(config, "run_ownership", None)
@@ -711,6 +730,34 @@ def get_scheduled_task_run_repo(request: Request):
     val = getattr(request.app.state, "scheduled_task_run_repo", None)
     if val is None:
         raise HTTPException(status_code=503, detail="Scheduled task run repo not available")
+    return val
+
+
+def get_studiodesk_org_repo(request: Request):
+    val = getattr(request.app.state, "studiodesk_org_repo", None)
+    if val is None:
+        raise HTTPException(status_code=503, detail="StudioDesk org repo not available")
+    return val
+
+
+def get_studiodesk_watchlist_repo(request: Request):
+    val = getattr(request.app.state, "studiodesk_watchlist_repo", None)
+    if val is None:
+        raise HTTPException(status_code=503, detail="StudioDesk watchlist repo not available")
+    return val
+
+
+def get_studiodesk_signal_repo(request: Request):
+    val = getattr(request.app.state, "studiodesk_signal_repo", None)
+    if val is None:
+        raise HTTPException(status_code=503, detail="StudioDesk signal repo not available")
+    return val
+
+
+def get_studiodesk_audit_repo(request: Request):
+    val = getattr(request.app.state, "studiodesk_audit_repo", None)
+    if val is None:
+        raise HTTPException(status_code=503, detail="StudioDesk audit repo not available")
     return val
 
 

@@ -85,6 +85,15 @@ class Permissions:
     AGENTS_READ = "agents:read"
     AGENTS_WRITE = "agents:write"
 
+    # StudioDesk enterprise tenancy (/api/studiodesk*)
+    STUDIODESK_ORGS_READ = "studiodesk:read"
+    STUDIODESK_ORGS_WRITE = "studiodesk:write"
+    STUDIODESK_WATCHLISTS_READ = "watchlists:read"
+    STUDIODESK_WATCHLISTS_WRITE = "watchlists:write"
+    STUDIODESK_WATCHLISTS_DELETE = "watchlists:delete"
+    STUDIODESK_SIGNALS_READ = "signals:read"
+    STUDIODESK_SIGNALS_WRITE = "signals:write"
+
 
 class AuthContext:
     """Authentication context for the current request.
@@ -172,6 +181,13 @@ _ALL_PERMISSIONS: list[str] = [
     Permissions.PROJECTS_READ,
     Permissions.PROJECTS_WRITE,
     Permissions.PROJECTS_DELETE,
+    Permissions.STUDIODESK_ORGS_READ,
+    Permissions.STUDIODESK_ORGS_WRITE,
+    Permissions.STUDIODESK_WATCHLISTS_READ,
+    Permissions.STUDIODESK_WATCHLISTS_WRITE,
+    Permissions.STUDIODESK_WATCHLISTS_DELETE,
+    Permissions.STUDIODESK_SIGNALS_READ,
+    Permissions.STUDIODESK_SIGNALS_WRITE,
 ]
 
 

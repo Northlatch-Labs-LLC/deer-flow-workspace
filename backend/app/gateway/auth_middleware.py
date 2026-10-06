@@ -36,6 +36,9 @@ _PUBLIC_PATH_PREFIXES: tuple[str, ...] = (
     "/docs",
     "/redoc",
     "/openapi.json",
+    # StudioDesk console: the static page is public; every data call still
+    # authenticates through /api/v1/auth/* + require_permission.
+    "/console",
     "/api/v1/auth/oauth/",
     "/api/v1/auth/callback/",
     # Inbound webhooks authenticate themselves via provider-specific signatures

@@ -30,6 +30,7 @@ from app.gateway.routers import (
     channel_connections,
     channels,
     console,
+    console_ui,
     features,
     feedback,
     github_webhooks,
@@ -48,6 +49,7 @@ from app.gateway.routers import (
     runs,
     scheduled_tasks,
     skills,
+    studiodesk,
     subagent_batches,
     subagents,
     suggestions,
@@ -654,6 +656,40 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             if startup_config.scheduler.enabled:
                 raise
 
+        # StudioDesk monitoring: background sweep service (config-gated, off by
+        # default). Shares the repo singletons attached by langgraph_runtime.
+        app.state.studiodesk_sweep_service = None
+        studiodesk_config = getattr(startup_config, "studiodesk", None)
+        if studiodesk_config is not None and studiodesk_config.enabled and getattr(app.state, "studiodesk_watchlist_repo", None) is not None:
+            try:
+                from app.studiodesk import (
+                    StudioDeskSweepService,
+                    SweepEngine,
+                    make_relevance_scorer,
+                    platform_web_search,
+                )
+
+                engine = SweepEngine(
+                    watchlists=app.state.studiodesk_watchlist_repo,
+                    signals=app.state.studiodesk_signal_repo,
+                    sweeps=app.state.studiodesk_sweep_repo,
+                    search=platform_web_search,
+                    max_results=studiodesk_config.max_results_per_sweep,
+                    relevance_fn=make_relevance_scorer() if studiodesk_config.relevance_filter else None,
+                )
+                app.state.studiodesk_engine = engine
+                sweep_service = StudioDeskSweepService(
+                    engine,
+                    app.state.studiodesk_watchlist_repo,
+                    poll_interval_seconds=studiodesk_config.sweep_interval_seconds,
+                    max_per_cycle=studiodesk_config.max_watchlists_per_cycle,
+                )
+                app.state.studiodesk_sweep_service = sweep_service
+                sweep_service.start()
+            except Exception:
+                logger.exception("Failed to start StudioDesk sweep service")
+                raise
+
         # Start IM channel service only after scheduler recovery succeeds, so a
         # fail-closed scheduler startup cannot strand channel-owned tasks before
         # the lifespan reaches its normal shutdown boundary.
@@ -811,6 +847,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 await app.state.scheduled_task_service.stop()
             except Exception:
                 logger.exception("Failed to stop scheduled task service")
+
+        if getattr(app.state, "studiodesk_sweep_service", None) is not None:
+            try:
+                await app.state.studiodesk_sweep_service.stop()
+            except Exception:
+                logger.exception("Failed to stop StudioDesk sweep service")
 
         if getattr(app.state, "mcp_task_service", None) is not None:
             app.state.mcp_tasks_available = False
@@ -1198,6 +1240,10 @@ This gateway provides runtime endpoints for agent runs plus custom endpoints for
     app.include_router(agents.router)
     # Projects API is mounted at /api/projects
     app.include_router(projects.router)
+    # StudioDesk enterprise API is mounted at /api/studiodesk
+    app.include_router(studiodesk.router)
+    # StudioDesk operator console (single static page, auth enforced per data call)
+    app.include_router(console_ui.router)
     # Project document shelf API is mounted at /api/projects/{id}/documents
     app.include_router(project_documents.router)
     # Project conversation-files view is mounted at /api/projects/{id}/thread-files

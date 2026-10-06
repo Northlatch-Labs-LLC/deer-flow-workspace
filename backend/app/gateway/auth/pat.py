@@ -36,6 +36,13 @@ PAT_ALLOWED_SCOPES: frozenset[str] = frozenset(
         "projects:read",
         "projects:write",
         "projects:delete",
+        "studiodesk:read",
+        "studiodesk:write",
+        "watchlists:read",
+        "watchlists:write",
+        "watchlists:delete",
+        "signals:read",
+        "signals:write",
     }
 )
 
@@ -97,6 +104,20 @@ _PAT_ROUTE_RULES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = (
     (frozenset({"GET"}), re.compile(r"^/api/trash/documents$")),
     (frozenset({"POST"}), re.compile(r"^/api/trash/documents/[^/]+/(restore|purge)$")),
     (frozenset({"POST"}), re.compile(r"^/api/trash/purge$")),
+    # StudioDesk enterprise subtree: enumerated per implemented route, same
+    # no-dead-methods precision as the projects rules. The usage-pool gate
+    # (runs/consume) is deliberately included so scheduled deep-dive agents
+    # can debit runs with a PAT; scope narrowing (studiodesk:read|write,
+    # watchlists:*, signals:*) stays enforced by ``@require_permission``.
+    (frozenset({"GET", "POST"}), re.compile(r"^/api/studiodesk/orgs$")),
+    (frozenset({"GET", "POST"}), re.compile(r"^/api/studiodesk/orgs/[^/]+/members$")),
+    (frozenset({"GET"}), re.compile(r"^/api/studiodesk/orgs/[^/]+/usage$")),
+    (frozenset({"POST"}), re.compile(r"^/api/studiodesk/orgs/[^/]+/runs/consume$")),
+    (frozenset({"GET", "POST"}), re.compile(r"^/api/studiodesk/orgs/[^/]+/watchlists$")),
+    (frozenset({"PATCH", "DELETE"}), re.compile(r"^/api/studiodesk/orgs/[^/]+/watchlists/[^/]+$")),
+    (frozenset({"GET"}), re.compile(r"^/api/studiodesk/orgs/[^/]+/signals$")),
+    (frozenset({"PATCH"}), re.compile(r"^/api/studiodesk/orgs/[^/]+/signals/[^/]+$")),
+    (frozenset({"GET"}), re.compile(r"^/api/studiodesk/orgs/[^/]+/audit$")),
     # Runs subtree: enumerated per implemented subroute instead of a
     # ``runs(/.*)?`` wildcard, so a route added under /runs is default-denied
     # until explicitly listed — the same no-dead-methods precision the

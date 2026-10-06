@@ -20,7 +20,7 @@
 # ============================================================================
 # Bump this number when the config schema changes.
 # Run `make config-upgrade` to merge new fields into your local config.yaml.
-config_version: 50
+config_version: 51
 
 # Optional operator-owned literal prompt extensions (see CONFIGURATION.md):
 # lead_prompt_overlay:
@@ -3387,3 +3387,12 @@ authorization:
 #                                         # also match a host-owned table name.
 #     config:
 #       label: example                    # extension-private values, if any
+
+# StudioDesk enterprise monitoring: background sweep service over watchlists.
+# Disabled by default — enabling runs periodic keyless web searches per due
+# watchlist and records diffed results as signals (studiodesk_signals).
+studiodesk:
+  enabled: false
+  sweep_interval_seconds: 300.0
+  max_results_per_sweep: 8
+  max_watchlists_per_cycle: 10
